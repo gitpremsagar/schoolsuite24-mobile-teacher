@@ -93,6 +93,13 @@ export default function TodayScreen() {
   if (punchInAt && punchOutAt) punchStatus = "done";
   else if (punchInAt) punchStatus = "working";
 
+  const punchInMs = punchInAt ? new Date(punchInAt).getTime() : NaN;
+  const waitMs =
+    punchInAt && !punchOutAt && Number.isFinite(punchInMs)
+      ? Math.max(0, 5 * 60 * 1000 - (now - punchInMs))
+      : 0;
+  const canPunchOut = Boolean(punchInAt && !punchOutAt && waitMs === 0);
+
   const workedMs = punchInAt
     ? (punchOutAt ? new Date(punchOutAt).getTime() : now) -
       new Date(punchInAt).getTime()
@@ -236,10 +243,15 @@ export default function TodayScreen() {
           <View style={{ marginTop: spacing.sm }}>
             <Button
               title="Punch out"
-              disabled={!!punchOutAt}
+              disabled={!canPunchOut}
               loading={punchingOut}
               onPress={() => doPunchOut()}
             />
+            {waitMs > 0 ? (
+              <Text style={{ ...typography.caption, color: colors.muted }}>
+                Punch out is available 5 minutes after punch in.
+              </Text>
+            ) : null}
           </View>
         )}
       </Card>

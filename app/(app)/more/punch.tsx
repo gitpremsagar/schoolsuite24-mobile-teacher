@@ -46,6 +46,13 @@ export default function PunchScreen() {
   if (punchInAt && punchOutAt) punchStatus = "done";
   else if (punchInAt) punchStatus = "working";
 
+  const punchInMs = punchInAt ? new Date(punchInAt).getTime() : NaN;
+  const waitMs =
+    punchInAt && !punchOutAt && Number.isFinite(punchInMs)
+      ? Math.max(0, 5 * 60 * 1000 - (now - punchInMs))
+      : 0;
+  const canPunchOut = Boolean(punchInAt && !punchOutAt && waitMs === 0);
+
   const workedMs = punchInAt
     ? (punchOutAt ? new Date(punchOutAt).getTime() : now) -
       new Date(punchInAt).getTime()
@@ -131,7 +138,7 @@ export default function PunchScreen() {
               ) : (
                 <Button
                   title="Punch out"
-                  disabled={!!punchOutAt}
+                  disabled={!canPunchOut}
                   loading={punchingOut}
                   onPress={() => doPunchOut()}
                 />
@@ -140,8 +147,14 @@ export default function PunchScreen() {
                 <Button
                   title="Scan QR to punch out"
                   variant="secondary"
+                  disabled={!canPunchOut}
                   onPress={() => router.push("/(app)/qr-punch")}
                 />
+              ) : null}
+              {waitMs > 0 ? (
+                <Text style={{ ...typography.caption, color: colors.muted }}>
+                  Punch out is available 5 minutes after punch in.
+                </Text>
               ) : null}
             </View>
           </Card>

@@ -174,8 +174,8 @@ export default function QrPunchScreen() {
               />
             </View>
             <Text style={{ ...typography.caption, color: colors.muted }}>
-              The first scan of the day punches you in, the next one punches you
-              out.
+              The first scan of the day punches you in. Punch out is available
+              5 minutes after punch in.
             </Text>
           </>
         ) : (
