@@ -1,14 +1,22 @@
-import { router } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
+import { router, type Href } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useTheme } from "@/components/theme/theme-provider";
 import { Button } from "@/components/ui/button";
 import { ListRow } from "@/components/ui/list-row";
+import { teacherApi } from "@/lib/api/teacher";
+import { bool, obj } from "@/lib/types";
 
 export default function MoreScreen() {
   const { logout } = useAuth();
   const { colors, spacing } = useTheme();
+  const meQuery = useQuery({
+    queryKey: ["staff-me"],
+    queryFn: () => teacherApi.me(),
+  });
+  const canScanStaffIdCards = bool(obj(meQuery.data?.staff).canScanStaffIdCards);
 
   return (
     <ScrollView
@@ -33,6 +41,16 @@ export default function MoreScreen() {
         subtitle="Scan the school QR to punch in or out"
         onPress={() => router.push("/(app)/qr-punch")}
       />
+      {canScanStaffIdCards ? (
+        <ListRow
+          leading={
+            <Ionicons name="id-card-outline" size={22} color={colors.primary} />
+          }
+          title="Scan staff ID card"
+          subtitle="Punch other staff in or out after you punch in"
+          onPress={() => router.push("/(app)/more/id-card-scan" as Href)}
+        />
+      ) : null}
       <ListRow
         leading={
           <Ionicons name="calendar-outline" size={22} color={colors.primary} />

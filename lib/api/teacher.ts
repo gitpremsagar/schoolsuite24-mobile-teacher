@@ -80,6 +80,15 @@ export const teacherApi = {
         "/attendance/staff/qr-punch",
         { method: "POST", body: { token } },
       ),
+    idCard: (token: string) =>
+      apiFetch<{
+        action: "PUNCH_IN" | "PUNCH_OUT";
+        attendance: Row;
+        staff: Row;
+      }>("/attendance/staff/id-card-punch", {
+        method: "POST",
+        body: { token },
+      }),
     month: (year: number, month: number) =>
       apiFetch<{
         year: number;
